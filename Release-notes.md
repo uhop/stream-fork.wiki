@@ -1,5 +1,42 @@
 # Release notes
 
+## 3.0.0 &mdash; ESM + Web Streams
+
+Two big changes that ship together because they share the same migration burden for consumers. ESM unlocks the Web variant — Web Streams aren't usable from CommonJS without `await import()` gymnastics — and the new `src/web/` tree lives alongside the renamed-and-converted Node tree under a single ESM-only package.
+
+### Behavior
+
+- **Same three primitives, two flavors.** The Node Streams API (`fork`, `route`, `filter` wrapping `Writable`) is unchanged in shape; a parallel Web Streams API at `stream-fork/web` ships the same three primitives wrapping `WritableStream` with the same options surface (`predicates`, `pick`, `ignoreErrors`).
+- **Web `fork` replaces `ReadableStream.tee()` for the common N-output case.** Unlike `tee`, the Web `fork` is backpressure-preserving — a slow branch slows upstream rather than ballooning a per-branch infinite buffer.
+- **Picker helpers (`stream-fork/utils/*`) are shared between flavors.** Pure functions, no runtime imports; the same `pickRoundRobin` / `pickByHash` / `pickByKey` / `pickFirstMatch` work in both trees.
+- **New internal `makeWebStreamPusher(stream)`** mirrors `makeStreamPusher`: acquires a writer, awaits `writer.ready` before each write, listens on `writer.closed` for async errors, swallows write/close rejections into `Error | null` so the primitives can resume after a downstream fails.
+- **Web-side introspection mirrors Node.** Both flavors expose `.outputs` (live snapshot) and `.isEmpty()` (`true` once every downstream has failed).
+
+### Breaking changes
+
+- **ESM-only.** `"type": "module"` in `package.json`. `require()` is no longer supported; consumers must use `import` (or `await import()` from a CommonJS host).
+
+  ```js
+  // before (2.x, CommonJS)
+  const fork = require('stream-fork');
+
+  // after (3.x, ESM)
+  import fork from 'stream-fork';
+  ```
+
+- **Source layout split.** The Node primitives still live at `src/{fork,route,filter}.js`, but the new Web primitives live at `src/web/{fork,route,filter}.js`. The `src/utils/` picker helpers are unchanged in location but are now shared between both trees.
+
+- **Subpath imports** (`stream-fork/web`, `stream-fork/web/fork.js`, etc.) added; the existing `stream-fork/{fork,route,filter}.js` and `stream-fork/utils/<name>.js` continue to work.
+
+- **Tests restructured.** `tests/test-*.mjs` becomes `tests/node/test-*.js` (Node) + `tests/web/test-*.js` (Web + pure picker tests). Helpers split into `tests/helpers.js` (Node-only) + `tests/web-helpers.js` (Web Streams). The browser-runnable set runs under `tape-six-playwright` via `npm run test:browser`.
+
+### Fleet-standard adoption
+
+- All `.js` sources now follow the `esm-default-export-with-named-mirror` rule: every `export default X` is paired with `export {X}` so CJS hosts can destructure via `await import` (`const {fork} = await import('stream-fork')`).
+- `tape-six-playwright` added as a `devDependency` for the browser test workflow.
+- `.windsurfrules` / `.cursorrules` / `.clinerules` now byte-identical to `AGENTS.md` per fleet slice 1 (previously a shorter directive form, now full mirror).
+- `package.json#keywords` adds `web-streams`.
+
 ## 2.0.0 &mdash; multi-primitive surface
 
 Functional rewrite around three primitives plus a picker helper layer. Adopts fleet conventions (source layout, AI-agent docs, CI matrix).

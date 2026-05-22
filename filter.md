@@ -6,25 +6,33 @@ Per-chunk subset broadcast. `options.predicates` is an array of predicates &mdas
 
 ## Signature
 
+### Node Streams
+
 ```ts
 declare function filter(outputs: Writable[], options: filter.FilterOptions): filter.FilterWritable;
+```
+
+### Web Streams (`stream-fork/web`)
+
+```ts
+declare function filter(outputs: WritableStream[], options: filter.FilterOptions): filter.FilterWritable;
 ```
 
 ## Parameters
 
 ### `outputs`
 
-Non-empty array of downstream `Writable` streams. Throws `TypeError` if missing or empty.
+Non-empty array of downstream sinks. Throws `TypeError` if missing or empty.
 
 ### `options`
 
-Required. Passed through to the inner `Writable` super-constructor plus the custom properties below.
+Required. On Node, passed through to the inner `Writable` super-constructor plus the custom properties below. On Web, accepts `{predicates, ignoreErrors, queuingStrategy}`.
 
-The default Writable mode is `objectMode: true` unless overridden.
-
-#### `predicates: Array<(chunk, encoding) => boolean>`
+#### `predicates: Array<(chunk[, encoding]) => boolean>`
 
 Required. One predicate per output, in positional order &mdash; predicate at index `i` decides whether `outputs[i]` receives the chunk. Length must match `outputs.length`.
+
+The `encoding` argument is passed only on the Node side (Web Streams don't carry an encoding hint).
 
 Throws `TypeError` at construction if `predicates` is missing, mis-sized, or contains non-functions.
 
@@ -34,24 +42,24 @@ Same semantics as in [fork](./fork#ignoreerrors). When truthy, downstream errors
 
 ## Return value
 
-A `Writable` with the same `.outputs` and `.isEmpty()` surface as [fork](./fork). `.outputs` reflects the live set; `.isEmpty()` returns `true` when every downstream has failed.
+A sink with the same `.outputs` and `.isEmpty()` surface as [fork](./fork). `.outputs` reflects the live set; `.isEmpty()` returns `true` when every downstream has failed.
 
 ## Backpressure
 
 Only the selected subset gates upstream. The slowest output among those whose predicate matched determines when the next chunk is accepted. If zero predicates match, the chunk is dropped and upstream is unblocked immediately. Dead downstreams are excluded from the subset before predicates are evaluated, so they never gate.
 
-`_final` ends every downstream regardless of which predicates ever matched, and waits for all to acknowledge.
+End-of-stream ends every downstream regardless of which predicates ever matched, and waits for all to acknowledge.
 
 ## Error handling
 
-Identical to [fork](./fork#error-handling), scoped to the selected subset: only an output whose predicate matched can surface an error per round (via the write-callback path); pre-write `'error'` re-emission still applies to all live outputs in default mode.
+Identical to [fork](./fork#error-handling), scoped to the selected subset: only an output whose predicate matched can surface an error per round (via the write-rejection path). On Node, pre-write `'error'` re-emission still applies to all live outputs in default mode.
 
 ## Examples
 
-### Multi-channel mask
+### Multi-channel mask (Node)
 
 ```js
-const filter = require('stream-fork/filter.js');
+import filter from 'stream-fork/filter.js';
 
 source.pipe(
   filter([auditSink, errorSink, allSink], {
@@ -66,10 +74,26 @@ source.pipe(
 
 A single `error` log with `audit: true` reaches all three sinks; a non-audit `info` log reaches only `allSink`.
 
+### Multi-channel mask (Web)
+
+```js
+import filter from 'stream-fork/web/filter.js';
+
+await source.pipeTo(
+  filter([auditSink, errorSink, allSink], {
+    predicates: [
+      log => log.audit,
+      log => log.level === 'error',
+      () => true
+    ]
+  })
+);
+```
+
 ### Multiplex by tag (overlapping subsets)
 
 ```js
-const filter = require('stream-fork/filter.js');
+import filter from 'stream-fork/filter.js';
 
 source.pipe(
   filter([apiSink, dbSink, slowSink], {
@@ -85,7 +109,7 @@ source.pipe(
 ### `fork`-equivalent (all-true mask)
 
 ```js
-const filter = require('stream-fork/filter.js');
+import filter from 'stream-fork/filter.js';
 
 // Functionally identical to fork([sinkA, sinkB]).
 source.pipe(filter([sinkA, sinkB], {predicates: [() => true, () => true]}));
@@ -96,7 +120,7 @@ In practice, prefer [fork](./fork) directly &mdash; the predicate-array overhead
 ### `route`-equivalent (exactly-one mask)
 
 ```js
-const filter = require('stream-fork/filter.js');
+import filter from 'stream-fork/filter.js';
 
 // Mutually-exclusive predicates → equivalent to a route with a chunk%2-based pick.
 source.pipe(
@@ -108,11 +132,11 @@ source.pipe(
 
 In practice, prefer [route](./route) when the dispatch shape is "exactly one" &mdash; the picker returns one index, which is cheaper than evaluating N predicates and is the more self-documenting choice for the reader.
 
-### Composition with `stream-chain`
+### Composition with `stream-chain` (Node)
 
 ```js
-const chain = require('stream-chain');
-const filter = require('stream-fork/filter.js');
+import chain from 'stream-chain';
+import filter from 'stream-fork/filter.js';
 
 chain([source, normalize, filter([sinkA, sinkB], {predicates: [pA, pB]})]);
 ```

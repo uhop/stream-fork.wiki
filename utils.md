@@ -1,8 +1,8 @@
 # Helpers (`stream-fork/utils/`)
 
-The helpers are picker factories that compose with [`route`](./route) to express common dispatch shapes. They live under `src/utils/` in the source layout and import as `stream-fork/utils/<name>.js`.
+The helpers are picker factories that compose with [`route`](./route) to express common dispatch shapes. They live under `src/utils/` in the source layout and import as `stream-fork/utils/<name>.js`. **Shared between the Node and Web trees** &mdash; pure functions, no runtime imports, identical behavior in Node, Bun, Deno, and browsers.
 
-All helpers return a function suitable for [`route`](./route)'s `options.pick` &mdash; `(chunk, encoding) => number | undefined`.
+All helpers return a function suitable for [`route`](./route)'s `options.pick` &mdash; `(chunk[, encoding]) => number | undefined`.
 
 - [pickRoundRobin](#pickroundrobin)
 - [pickByHash](#pickbyhash)
@@ -12,7 +12,7 @@ All helpers return a function suitable for [`route`](./route)'s `options.pick` &
 ## `pickRoundRobin`
 
 ```js
-const pickRoundRobin = require('stream-fork/utils/pick-round-robin.js');
+import pickRoundRobin from 'stream-fork/utils/pick-round-robin.js';
 ```
 
 ```ts
@@ -28,8 +28,8 @@ Throws `TypeError` if `count` is not a positive integer.
 ### Example
 
 ```js
-const route = require('stream-fork/route.js');
-const pickRoundRobin = require('stream-fork/utils/pick-round-robin.js');
+import route from 'stream-fork/route.js';
+import pickRoundRobin from 'stream-fork/utils/pick-round-robin.js';
 
 source.pipe(route([worker1, worker2, worker3], {pick: pickRoundRobin(3)}));
 // chunks go to worker1, worker2, worker3, worker1, worker2, ... in order.
@@ -38,7 +38,7 @@ source.pipe(route([worker1, worker2, worker3], {pick: pickRoundRobin(3)}));
 ## `pickByHash`
 
 ```js
-const pickByHash = require('stream-fork/utils/pick-by-hash.js');
+import pickByHash from 'stream-fork/utils/pick-by-hash.js';
 ```
 
 ```ts
@@ -54,8 +54,8 @@ Throws `TypeError` if `keyFn` is not a function or `count` is not a positive int
 ### Example
 
 ```js
-const route = require('stream-fork/route.js');
-const pickByHash = require('stream-fork/utils/pick-by-hash.js');
+import route from 'stream-fork/route.js';
+import pickByHash from 'stream-fork/utils/pick-by-hash.js';
 
 source.pipe(
   route([shard0, shard1, shard2, shard3], {
@@ -72,7 +72,7 @@ source.pipe(
 ## `pickByKey`
 
 ```js
-const pickByKey = require('stream-fork/utils/pick-by-key.js');
+import pickByKey from 'stream-fork/utils/pick-by-key.js';
 ```
 
 ```ts
@@ -91,8 +91,8 @@ Throws `TypeError` if `keyFn` is not a function or `table` is not an object/`Map
 ### Example: plain object
 
 ```js
-const route = require('stream-fork/route.js');
-const pickByKey = require('stream-fork/utils/pick-by-key.js');
+import route from 'stream-fork/route.js';
+import pickByKey from 'stream-fork/utils/pick-by-key.js';
 
 source.pipe(
   route([goldSink, silverSink, bronzeSink], {
@@ -120,7 +120,7 @@ source.pipe(
 ## `pickFirstMatch`
 
 ```js
-const pickFirstMatch = require('stream-fork/utils/pick-first-match.js');
+import pickFirstMatch from 'stream-fork/utils/pick-first-match.js';
 ```
 
 ```ts
@@ -136,8 +136,8 @@ Throws `TypeError` if `predicates` is empty or any entry is not a function.
 ### Example: severity-based routing with catch-all
 
 ```js
-const route = require('stream-fork/route.js');
-const pickFirstMatch = require('stream-fork/utils/pick-first-match.js');
+import route from 'stream-fork/route.js';
+import pickFirstMatch from 'stream-fork/utils/pick-first-match.js';
 
 source.pipe(
   route([errorSink, warnSink, defaultSink], {
@@ -159,7 +159,7 @@ source.pipe(
 The following are out of scope for `stream-fork`:
 
 - **Per-output transforms.** Compose them externally: `fork([chain([t1, sink1]), chain([t2, sink2])])` using [`stream-chain`](https://www.npmjs.com/package/stream-chain).
-- **Speculative race-fork (cancel-rest semantics).** Node streams aren't cancellable; the primitive would not be implementable cleanly.
+- **Speculative race-fork (cancel-rest semantics).** Node streams aren't cancellable; on Web, partial-write abort during a round would leave the dispatch inconsistent. The primitive would not be implementable cleanly.
 - **Lossy fork (slow outputs drop).** Inverts the project's whole thesis (backpressure preservation). Build a non-blocking sink wrapper externally if needed.
 - **N→1 combinators.** That's [`stream-join`](https://www.npmjs.com/package/stream-join)'s territory.
 - **1→1 stream operations.** That's [`stream-chain`](https://www.npmjs.com/package/stream-chain)'s territory.
