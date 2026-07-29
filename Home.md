@@ -1,6 +1,6 @@
 <!-- markdownlint-disable first-line-heading -->
 
-# Dashboard
+# stream-fork
 
 [![Node.js CI][node-ci-img]][node-ci-url]
 [![NPM version][npm-img]][npm-url]
@@ -17,6 +17,10 @@
 Available in two flavors that share the same options surface: **Node Streams** (the default `stream-fork` entry — wraps [`Writable`](https://nodejs.org/api/stream.html#stream_writable_streams)) and **Web Streams** (`stream-fork/web` — wraps [`WritableStream`](https://developer.mozilla.org/docs/Web/API/WritableStream)). The Web `fork` is a backpressure-preserving generalization of `ReadableStream.tee()` to N outputs.
 
 `stream-fork` has zero runtime dependencies. It is a sibling to [`stream-join`](https://www.npmjs.com/package/stream-join) (N→1) and [`stream-json`](https://www.npmjs.com/package/stream-json) in the [`stream-chain`](https://www.npmjs.com/package/stream-chain) family. Distributed under the New BSD license.
+
+# Search
+
+&#128269; **[Search this wiki](https://uhop.github.io/wiki-search/app/?wiki=uhop/stream-fork)** &mdash; ranked, deep-linked search via [wiki-search](https://github.com/uhop/wiki-search); [install the bookmarklet](https://uhop.github.io/wiki-search/) to search in place. Fallback: [GitHub wiki search](https://github.com/search?q=repo%3Auhop%2Fstream-fork&type=wikis).
 
 # Documentation
 

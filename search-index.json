@@ -1,0 +1,762 @@
+{
+  "v": 1,
+  "site": {
+    "name": "stream-fork wiki",
+    "urlTemplate": "https://github.com/uhop/stream-fork/wiki/{page}",
+    "fragments": true
+  },
+  "docs": [
+    {
+      "id": 0,
+      "page": "Home",
+      "title": "stream-fork",
+      "heading": "stream-fork",
+      "anchor": "stream-fork",
+      "text": "[![Node.js CI][node-ci-img]][node-ci-url] [![NPM version][npm-img]][npm-url] [npm-img]: https://img.shields.io/npm/v/stream-fork.svg [npm-url]: https://npmjs.org/package/stream-fork [node-ci-img]: https://github.com/uhop/stream-fork/actions/workflows/tests.yml/badge.svg [node-ci-url]: https://github.com/uhop/stream-fork/actions/workflows/tests.yml"
+    },
+    {
+      "id": 1,
+      "page": "Home",
+      "title": "stream-fork",
+      "heading": "About",
+      "anchor": "about",
+      "text": "stream-fork is a toolkit of 1→N stream combinators — sinks that distribute every chunk to N downstream sinks under different dispatch shapes, with proper backpressure handling. Three primitives cover the three useful control-flow shapes; a small set of picker helpers compose with route into common load-balance, shard, and routing patterns. Available in two flavors that share the same options surface: Node Streams (the default stream-fork entry — wraps Writable) and Web Streams (stream-fork/web — wraps WritableStream). The Web fork is a backpressure-preserving generalization of ReadableStream.tee() to N outputs. stream-fork has zero runtime dependencies. It is a sibling to stream-join (N→1) and stream-json in the stream-chain family. Distributed under the New BSD license."
+    },
+    {
+      "id": 2,
+      "page": "Home",
+      "title": "stream-fork",
+      "heading": "Search",
+      "anchor": "search",
+      "text": "🔍 Search this wiki — ranked, deep-linked search via wiki-search; install the bookmarklet to search in place. Fallback: GitHub wiki search."
+    },
+    {
+      "id": 3,
+      "page": "Home",
+      "title": "stream-fork",
+      "heading": "Documentation",
+      "anchor": "documentation",
+      "text": "Documentation"
+    },
+    {
+      "id": 4,
+      "page": "Home",
+      "title": "stream-fork",
+      "heading": "Main components",
+      "anchor": "main-components",
+      "text": "fork — broadcast: every chunk to every live output; the slowest gates upstream. The default export — import fork from 'stream-fork' (Node) or import fork from 'stream-fork/web' (Web) returns this. route — single-target dispatch: a per-chunk pick(chunk[, encoding]) selects exactly one output. filter — subset broadcast: one predicate per output decides whether that output receives the chunk."
+    },
+    {
+      "id": 5,
+      "page": "Home",
+      "title": "stream-fork",
+      "heading": "Helpers",
+      "anchor": "helpers",
+      "text": "utils (pickRoundRobin, pickByHash, pickByKey, pickFirstMatch) — picker factories under stream-fork/utils/ that compose with route to express round-robin load balance, stable hash sharding, explicit key→index routing, and priority routing with catch-all. Shared between Node and Web trees."
+    },
+    {
+      "id": 6,
+      "page": "Home",
+      "title": "stream-fork",
+      "heading": "Other",
+      "anchor": "other",
+      "text": "Release notes — detailed change history."
+    },
+    {
+      "id": 7,
+      "page": "Home",
+      "title": "stream-fork",
+      "heading": "Installation",
+      "anchor": "installation",
+      "text": "npm i stream-fork"
+    },
+    {
+      "id": 8,
+      "page": "Home",
+      "title": "stream-fork",
+      "heading": "Quick example (Node Streams)",
+      "anchor": "quick-example-node-streams",
+      "text": "import fork from 'stream-fork'; import fs from 'node:fs'; import zlib from 'node:zlib'; const gzip = zlib.createGzip(); gzip.pipe(fs.createWriteStream('log.txt.gz')); // push every chunk to both the gzip chain and stdout dataSource.pipe(fork([gzip, process.stdout]));"
+    },
+    {
+      "id": 9,
+      "page": "Home",
+      "title": "stream-fork",
+      "heading": "Quick example (Web Streams)",
+      "anchor": "quick-example-web-streams",
+      "text": "import fork from 'stream-fork/web'; // dataSource is a ReadableStream; sinkA / sinkB are WritableStreams await dataSource.pipeTo(fork([sinkA, sinkB]));"
+    },
+    {
+      "id": 10,
+      "page": "Home",
+      "title": "stream-fork",
+      "heading": "Engines",
+      "anchor": "engines",
+      "text": "Node.js 22+ (Node Streams flavor). Modern browsers, Deno 2+, Bun 1+ (Web Streams flavor — needs a WritableStream global). Cross-runtime checks: npm run test:bun, npm run test:deno, npm run test:browser."
+    },
+    {
+      "id": 11,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Release notes",
+      "anchor": "release-notes",
+      "text": "Release notes"
+    },
+    {
+      "id": 12,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "2.0.0 — 2026-05-22",
+      "anchor": "200--2026-05-22",
+      "text": "ESM (\"type\": \"module\") — require() consumers must switch to import (or await import() from CJS). Functional API. new Fork(...) from 1.x becomes fork(...) — no new, no class. New primitives. route(outputs, options) (per-chunk single-target dispatch via options.pick) and filter(outputs, options) (per-chunk subset broadcast via options.predicates) alongside fork. Each returns a sink that gates upstream backpressure on the receiving downstreams' write completions. Picker helpers under stream-fork/utils/: pickRoundRobin, pickByHash, pickByKey, pickFirstMatch. Compose with route for the common dispatch shapes. Web Streams flavor at stream-fork/web. Same three primitives wrapping WritableStream. The Web fork is a backpressure-preserving generalization of ReadableStream.tee() to N outputs — unlike tee, no per-branch buffering. Node 22+."
+    },
+    {
+      "id": 13,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "1.0.5 — technical release",
+      "anchor": "105--technical-release",
+      "text": "No functional changes; metadata only. Safe to skip."
+    },
+    {
+      "id": 14,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "1.0.4 — bugfix",
+      "anchor": "104--bugfix",
+      "text": "Errors from downstream streams are now forwarded correctly. Thanks to dbubovych."
+    },
+    {
+      "id": 15,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "1.0.3 — technical release",
+      "anchor": "103--technical-release",
+      "text": "Republished to support Node 14."
+    },
+    {
+      "id": 16,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "1.0.2 — Node 6 workaround",
+      "anchor": "102--node-6-workaround",
+      "text": "Switched from final() to the 'finish' event so the package would work on Node 6."
+    },
+    {
+      "id": 17,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "1.0.1 — improved documentation",
+      "anchor": "101--improved-documentation",
+      "text": "Documentation polish; no behavior change."
+    },
+    {
+      "id": 18,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "1.0.0 — initial release",
+      "anchor": "100--initial-release",
+      "text": "First public release. A single Fork class — a Writable that broadcast every chunk to every output, with proper backpressure handling."
+    },
+    {
+      "id": 19,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "filter(outputs, options)",
+      "anchor": "filteroutputs-options",
+      "text": "Per-chunk subset broadcast. options.predicates is an array of predicates — one per output, same length as outputs. For each incoming chunk, every output whose predicate returns truthy receives the chunk; the slowest of the selected subset gates upstream. An all-true predicate set is equivalent to fork; an all-false predicate set drops the chunk. filter is the most general of the three primitives: it generalizes both fork (all-true mask) and route (exactly-one mask)."
+    },
+    {
+      "id": 20,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "Signature",
+      "anchor": "signature",
+      "text": "Signature"
+    },
+    {
+      "id": 21,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "Node Streams",
+      "anchor": "node-streams",
+      "text": "declare function filter(outputs: Writable[], options: filter.FilterOptions): filter.FilterWritable;"
+    },
+    {
+      "id": 22,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "Web Streams (stream-fork/web)",
+      "anchor": "web-streams-stream-forkweb",
+      "text": "declare function filter(outputs: WritableStream[], options: filter.FilterOptions): filter.FilterWritable;"
+    },
+    {
+      "id": 23,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "Parameters",
+      "anchor": "parameters",
+      "text": "Parameters"
+    },
+    {
+      "id": 24,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "outputs",
+      "anchor": "outputs",
+      "text": "Non-empty array of downstream sinks. Throws TypeError if missing or empty."
+    },
+    {
+      "id": 25,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "options",
+      "anchor": "options",
+      "text": "Required. On Node, passed through to the inner Writable super-constructor plus the custom properties below. On Web, accepts {predicates, ignoreErrors, queuingStrategy}."
+    },
+    {
+      "id": 26,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "predicates: Array<(chunk[, encoding]) => boolean>",
+      "anchor": "predicates-arraychunk-encoding--boolean",
+      "text": "Required. One predicate per output, in positional order — predicate at index i decides whether outputs[i] receives the chunk. Length must match outputs.length. The encoding argument is passed only on the Node side (Web Streams don't carry an encoding hint). Throws TypeError at construction if predicates is missing, mis-sized, or contains non-functions."
+    },
+    {
+      "id": 27,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "ignoreErrors",
+      "anchor": "ignoreerrors",
+      "text": "Same semantics as in fork. When truthy, downstream errors are silently swallowed and the failing stream is dropped from the live outputs view."
+    },
+    {
+      "id": 28,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "Return value",
+      "anchor": "return-value",
+      "text": "A sink with the same .outputs and .isEmpty() surface as fork. .outputs reflects the live set; .isEmpty() returns true when every downstream has failed."
+    },
+    {
+      "id": 29,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "Backpressure",
+      "anchor": "backpressure",
+      "text": "Only the selected subset gates upstream. The slowest output among those whose predicate matched determines when the next chunk is accepted. If zero predicates match, the chunk is dropped and upstream is unblocked immediately. Dead downstreams are excluded from the subset before predicates are evaluated, so they never gate. End-of-stream ends every downstream regardless of which predicates ever matched, and waits for all to acknowledge."
+    },
+    {
+      "id": 30,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "Error handling",
+      "anchor": "error-handling",
+      "text": "Identical to fork, scoped to the selected subset: only an output whose predicate matched can surface an error per round (via the write-rejection path). On Node, pre-write 'error' re-emission still applies to all live outputs in default mode."
+    },
+    {
+      "id": 31,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "Examples",
+      "anchor": "examples",
+      "text": "Examples"
+    },
+    {
+      "id": 32,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "Multi-channel mask (Node)",
+      "anchor": "multi-channel-mask-node",
+      "text": "import filter from 'stream-fork/filter.js'; source.pipe( filter([auditSink, errorSink, allSink], { predicates: [ log => log.audit, log => log.level === 'error', () => true // mirror everything to allSink ] }) ); A single error log with audit: true reaches all three sinks; a non-audit info log reaches only allSink."
+    },
+    {
+      "id": 33,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "Multi-channel mask (Web)",
+      "anchor": "multi-channel-mask-web",
+      "text": "import filter from 'stream-fork/web/filter.js'; await source.pipeTo( filter([auditSink, errorSink, allSink], { predicates: [ log => log.audit, log => log.level === 'error', () => true ] }) );"
+    },
+    {
+      "id": 34,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "Multiplex by tag (overlapping subsets)",
+      "anchor": "multiplex-by-tag-overlapping-subsets",
+      "text": "import filter from 'stream-fork/filter.js'; source.pipe( filter([apiSink, dbSink, slowSink], { predicates: [ span => span.kind === 'http', span => span.kind === 'db', span => span.durationMs > 1000 // overlap: a slow db span hits both dbSink and slowSink ] }) );"
+    },
+    {
+      "id": 35,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "fork-equivalent (all-true mask)",
+      "anchor": "fork-equivalent-all-true-mask",
+      "text": "import filter from 'stream-fork/filter.js'; // Functionally identical to fork([sinkA, sinkB]). source.pipe(filter([sinkA, sinkB], {predicates: [() => true, () => true]})); In practice, prefer fork directly — the predicate-array overhead is small but unnecessary when the dispatch shape is \"every output, always\"."
+    },
+    {
+      "id": 36,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "route-equivalent (exactly-one mask)",
+      "anchor": "route-equivalent-exactly-one-mask",
+      "text": "import filter from 'stream-fork/filter.js'; // Mutually-exclusive predicates → equivalent to a route with a chunk%2-based pick. source.pipe( filter([evenSink, oddSink], { predicates: [chunk => chunk % 2 === 0, chunk => chunk % 2 !== 0] }) ); In practice, prefer route when the dispatch shape is \"exactly one\" — the picker returns one index, which is cheaper than evaluating N predicates and is the more self-documenting choice for the reader."
+    },
+    {
+      "id": 37,
+      "page": "filter",
+      "title": "filter(outputs, options)",
+      "heading": "Composition with stream-chain (Node)",
+      "anchor": "composition-with-stream-chain-node",
+      "text": "import chain from 'stream-chain'; import filter from 'stream-fork/filter.js'; chain([source, normalize, filter([sinkA, sinkB], {predicates: [pA, pB]})]);"
+    },
+    {
+      "id": 38,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "fork(outputs[, options])",
+      "anchor": "forkoutputs-options",
+      "text": "The default export. import fork from 'stream-fork' (Node Streams) or import fork from 'stream-fork/web' (Web Streams) returns this function. Broadcast sink. Every incoming chunk is forwarded to every live downstream concurrently via Promise.all over the per-output writes. The sink's own write callback fires only when every receiving downstream has acknowledged consumption, so the slowest downstream gates upstream backpressure. The Web flavor is a backpressure-preserving generalization of ReadableStream.tee() to N outputs — unlike tee, it does not buffer per branch."
+    },
+    {
+      "id": 39,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Signature",
+      "anchor": "signature",
+      "text": "Signature"
+    },
+    {
+      "id": 40,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Node Streams (stream-fork)",
+      "anchor": "node-streams-stream-fork",
+      "text": "declare function fork(outputs: Writable[], options?: fork.ForkOptions): fork.ForkWritable;"
+    },
+    {
+      "id": 41,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Web Streams (stream-fork/web)",
+      "anchor": "web-streams-stream-forkweb",
+      "text": "declare function fork(outputs: WritableStream[], options?: fork.ForkOptions): fork.ForkWritable;"
+    },
+    {
+      "id": 42,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Parameters",
+      "anchor": "parameters",
+      "text": "Parameters"
+    },
+    {
+      "id": 43,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "outputs",
+      "anchor": "outputs",
+      "text": "Array of downstream sinks (Writable[] for Node, WritableStream[] for Web). May be empty (isEmpty() will report true and the fork becomes a sink). Throws TypeError if outputs is not an array."
+    },
+    {
+      "id": 44,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "options",
+      "anchor": "options",
+      "text": "Optional. Node: passed through to the inner Writable super-constructor (see Node's WritableOptions) plus the custom properties below. The default is {objectMode: true}. Pass an explicit empty {} to opt out into chunk mode (Buffer/string), or set {objectMode: false} explicitly. Web: accepts {ignoreErrors, queuingStrategy}. queuingStrategy is forwarded to the underlying WritableStream constructor; Web Streams accept any value, so there is no objectMode analog."
+    },
+    {
+      "id": 45,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "ignoreErrors",
+      "anchor": "ignoreerrors",
+      "text": "When truthy, downstream errors are silently swallowed and the failing stream is dropped from the live outputs view. When falsy (default), the first downstream error per write round is surfaced upstream — on Node, via the fork's own 'error' event; on Web, by rejecting the upstream pipeTo promise. On Node, pre-write errors also re-emit on the fork directly."
+    },
+    {
+      "id": 46,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Return value",
+      "anchor": "return-value",
+      "text": "A sink (Writable for Node, WritableStream for Web) with two additional read-only public-API members:"
+    },
+    {
+      "id": 47,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": ".outputs",
+      "anchor": "outputs-1",
+      "text": "Read-only snapshot of the currently-live downstream sinks. Recomputed on each access — dead downstreams (errored, marked by the internal pusher) are filtered out."
+    },
+    {
+      "id": 48,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": ".isEmpty()",
+      "anchor": "isempty",
+      "text": "Returns true when every downstream has failed (so the broadcast is effectively a sink). Equivalent to outputs.length === 0 on the live snapshot."
+    },
+    {
+      "id": 49,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Backpressure",
+      "anchor": "backpressure",
+      "text": "Promise.all over the live pushers' push(chunk) calls gates the fork's own write callback. The slowest of the live downstreams determines when the next chunk is accepted. Dead downstreams are filtered out at the top of each write, so they never gate. End-of-stream follows the same shape: end() (Node) / close() (Web) is called on every pusher; the fork's final callback fires when all have acknowledged."
+    },
+    {
+      "id": 50,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Error handling",
+      "anchor": "error-handling",
+      "text": "Error handling"
+    },
+    {
+      "id": 51,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Default mode (!ignoreErrors)",
+      "anchor": "default-mode-ignoreerrors",
+      "text": "Node: errors can arrive through three channels, all unified by the internal stream pusher: Downstream emits 'error'. The pusher's 'error' listener captures the error and marks the pusher dead. Pre-write only (before any write has been called), the fork's own listener re-emits the error on the fork. Downstream's write callback reports an error. The per-push promise resolves with the error; write forwards the first error in its round to its own callback, which surfaces as 'error' on the fork via the Writable contract. stream.write or stream.end throws synchronously. Same as (2) — the pusher catches and resolves with the thrown error. The failing downstream is marked dead; subsequent writes filter live pushers and skip dead ones. 'error' fires once on the fork per write round (first error wins). Web: the pusher's writer.closed.catch handler marks dead on async errors; writer.write(chunk) rejections resolve to the error on the per-push promise; the first error in the round is rethrown from the underlying sink's write callback, which rejects upstream's pipeTo promise (the Web Streams analog of 'error')."
+    },
+    {
+      "id": 52,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Ignore mode (ignoreErrors: true)",
+      "anchor": "ignore-mode-ignoreerrors-true",
+      "text": "The pre-write re-emission listener is not installed (Node — Web has no event-emitter analog). The failing downstream is filtered out of subsequent writes. Upstream sees only successful writes."
+    },
+    {
+      "id": 53,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Examples",
+      "anchor": "examples",
+      "text": "Examples"
+    },
+    {
+      "id": 54,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Fan out to multiple sinks (Node)",
+      "anchor": "fan-out-to-multiple-sinks-node",
+      "text": "import fork from 'stream-fork'; source.pipe(fork([sinkA, sinkB, sinkC]));"
+    },
+    {
+      "id": 55,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Tee to gzip + stdout (Node)",
+      "anchor": "tee-to-gzip--stdout-node",
+      "text": "import fork from 'stream-fork'; import fs from 'node:fs'; import zlib from 'node:zlib'; const gzip = zlib.createGzip(); gzip.pipe(fs.createWriteStream('log.txt.gz')); source.pipe(fork([gzip, process.stdout]));"
+    },
+    {
+      "id": 56,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Tolerate flaky downstreams (Node)",
+      "anchor": "tolerate-flaky-downstreams-node",
+      "text": "import fork from 'stream-fork'; source.pipe(fork([primarySink, flakyMetricsSink], {ignoreErrors: true})); // If flakyMetricsSink errors, it is dropped from the live set and // 'error' is not emitted on the fork. primarySink keeps receiving."
+    },
+    {
+      "id": 57,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Chunk mode (Node, Buffer/string)",
+      "anchor": "chunk-mode-node-bufferstring",
+      "text": "import fork from 'stream-fork'; // Empty options literal opts out of the objectMode default. source.pipe(fork([sinkA, sinkB], {}));"
+    },
+    {
+      "id": 58,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Broadcast on the Web (replacing ReadableStream.tee())",
+      "anchor": "broadcast-on-the-web-replacing-readablestreamtee",
+      "text": "import fork from 'stream-fork/web'; // readableSource is a ReadableStream; sinkA / sinkB are WritableStreams. await readableSource.pipeTo(fork([sinkA, sinkB])); // Unlike readableSource.tee().map(r => r.pipeTo(s)), this does NOT // buffer per branch — a slow sinkA slows upstream, instead of growing // an unbounded internal queue on sinkB's branch."
+    },
+    {
+      "id": 59,
+      "page": "fork",
+      "title": "fork(outputs[, options])",
+      "heading": "Composition with stream-chain (Node)",
+      "anchor": "composition-with-stream-chain-node",
+      "text": "fork() returns a plain Writable, so it slots naturally as the last item in a stream-chain pipeline: import chain from 'stream-chain'; import fork from 'stream-fork'; chain([source, transform, fork([sinkA, sinkB])]);"
+    },
+    {
+      "id": 60,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "route(outputs, options)",
+      "anchor": "routeoutputs-options",
+      "text": "Per-chunk single-target dispatch. For each incoming chunk, options.pick(chunk[, encoding]) returns the index of the output to forward to; that output's write gates upstream. Returning a non-index value (or pointing at a dead slot) drops the chunk silently and unblocks upstream immediately."
+    },
+    {
+      "id": 61,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Signature",
+      "anchor": "signature",
+      "text": "Signature"
+    },
+    {
+      "id": 62,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Node Streams",
+      "anchor": "node-streams",
+      "text": "declare function route(outputs: Writable[], options: route.RouteOptions): route.RouteWritable;"
+    },
+    {
+      "id": 63,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Web Streams (stream-fork/web)",
+      "anchor": "web-streams-stream-forkweb",
+      "text": "declare function route(outputs: WritableStream[], options: route.RouteOptions): route.RouteWritable;"
+    },
+    {
+      "id": 64,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Parameters",
+      "anchor": "parameters",
+      "text": "Parameters"
+    },
+    {
+      "id": 65,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "outputs",
+      "anchor": "outputs",
+      "text": "Non-empty array of downstream sinks. Throws TypeError if missing or empty."
+    },
+    {
+      "id": 66,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "options",
+      "anchor": "options",
+      "text": "Required. On Node, passed through to the inner Writable super-constructor plus the custom properties below. On Web, accepts {pick, ignoreErrors, queuingStrategy}."
+    },
+    {
+      "id": 67,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "pick(chunk[, encoding]) => number | undefined | null",
+      "anchor": "pickchunk-encoding--number--undefined--null",
+      "text": "Required. Picker called once per incoming chunk. Return an integer in [0, outputs.length) to forward the chunk to that output. The picked output's write callback gates upstream. Return any non-index value — undefined, null, NaN, a negative number, a non-integer, an out-of-range index, or an index pointing at a dead slot — to drop the chunk silently. Upstream is unblocked immediately for the next chunk. The encoding argument is passed only on the Node side (Web Streams don't carry an encoding hint). Throws TypeError at construction if options.pick is not a function."
+    },
+    {
+      "id": 68,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "ignoreErrors",
+      "anchor": "ignoreerrors",
+      "text": "Same semantics as in fork. When truthy, downstream errors are silently swallowed and the failing stream is dropped from the live outputs view."
+    },
+    {
+      "id": 69,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Return value",
+      "anchor": "return-value",
+      "text": "A sink with the same .outputs and .isEmpty() surface as fork. .outputs reflects the live set; .isEmpty() returns true when every downstream has failed (so every subsequent chunk would be dropped)."
+    },
+    {
+      "id": 70,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Backpressure",
+      "anchor": "backpressure",
+      "text": "Only the picked output gates upstream. The other outputs are inert for this round. If the picker returns a non-index value (drop), no downstream is written to; the route's write callback fires immediately. End-of-stream ends every downstream regardless of which ones the picker ever selected, and waits for all of them to acknowledge before signalling end-of-write upstream."
+    },
+    {
+      "id": 71,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Error handling",
+      "anchor": "error-handling",
+      "text": "Identical to fork, with one wrinkle: in default mode, only the picked output's error can surface per round (since it's the only one written to). On the Node side, pre-write listeners on the other outputs are still installed in default mode, so a downstream that errors before any write happens will still re-emit on the route. On the Web side, there is no pre-write re-emission — async errors surface when the round that picks that downstream attempts a write."
+    },
+    {
+      "id": 72,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Examples",
+      "anchor": "examples",
+      "text": "Examples"
+    },
+    {
+      "id": 73,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Partition by predicate (evens / odds, Node)",
+      "anchor": "partition-by-predicate-evens--odds-node",
+      "text": "import route from 'stream-fork/route.js'; source.pipe( route([evenSink, oddSink], { pick: chunk => (chunk % 2 === 0 ? 0 : 1) }) );"
+    },
+    {
+      "id": 74,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Partition by predicate (Web)",
+      "anchor": "partition-by-predicate-web",
+      "text": "import route from 'stream-fork/web/route.js'; await source.pipeTo( route([evenSink, oddSink], { pick: chunk => (chunk % 2 === 0 ? 0 : 1) }) );"
+    },
+    {
+      "id": 75,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Drop unrouted chunks",
+      "anchor": "drop-unrouted-chunks",
+      "text": "import route from 'stream-fork/route.js'; // Anything that isn't 'a', 'b', or 'c' is silently dropped. source.pipe( route([sinkA, sinkB, sinkC], { pick: chunk => { if (chunk.tag === 'a') return 0; if (chunk.tag === 'b') return 1; if (chunk.tag === 'c') return 2; return undefined; } }) );"
+    },
+    {
+      "id": 76,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Round-robin load balance",
+      "anchor": "round-robin-load-balance",
+      "text": "import route from 'stream-fork/route.js'; import pickRoundRobin from 'stream-fork/utils/pick-round-robin.js'; source.pipe(route([worker1, worker2, worker3], {pick: pickRoundRobin(3)}));"
+    },
+    {
+      "id": 77,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Stable sharding by key",
+      "anchor": "stable-sharding-by-key",
+      "text": "import route from 'stream-fork/route.js'; import pickByHash from 'stream-fork/utils/pick-by-hash.js'; source.pipe( route([shard0, shard1, shard2, shard3], { pick: pickByHash(record => record.userId, 4) }) );"
+    },
+    {
+      "id": 78,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Explicit key→index routing",
+      "anchor": "explicit-keyindex-routing",
+      "text": "import route from 'stream-fork/route.js'; import pickByKey from 'stream-fork/utils/pick-by-key.js'; source.pipe( route([goldSink, silverSink, bronzeSink], { pick: pickByKey(c => c.tier, {gold: 0, silver: 1, bronze: 2}) }) );"
+    },
+    {
+      "id": 79,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Priority routing with catch-all",
+      "anchor": "priority-routing-with-catch-all",
+      "text": "import route from 'stream-fork/route.js'; import pickFirstMatch from 'stream-fork/utils/pick-first-match.js'; source.pipe( route([errorSink, warnSink, defaultSink], { pick: pickFirstMatch([ log => log.level === 'error', log => log.level === 'warn', () => true // catch-all ]) }) );"
+    },
+    {
+      "id": 80,
+      "page": "route",
+      "title": "route(outputs, options)",
+      "heading": "Composition with stream-chain (Node)",
+      "anchor": "composition-with-stream-chain-node",
+      "text": "import chain from 'stream-chain'; import route from 'stream-fork/route.js'; chain([source, normalize, route([sinkA, sinkB], {pick: byTag})]);"
+    },
+    {
+      "id": 81,
+      "page": "utils",
+      "title": "Helpers (stream-fork/utils/)",
+      "heading": "Helpers (stream-fork/utils/)",
+      "anchor": "helpers-stream-forkutils",
+      "text": "The helpers are picker factories that compose with route to express common dispatch shapes. They live under src/utils/ in the source layout and import as stream-fork/utils/ .js. Shared between the Node and Web trees — pure functions, no runtime imports, identical behavior in Node, Bun, Deno, and browsers. All helpers return a function suitable for route's options.pick — (chunk[, encoding]) => number | undefined. pickRoundRobin pickByHash pickByKey pickFirstMatch"
+    },
+    {
+      "id": 82,
+      "page": "utils",
+      "title": "Helpers (stream-fork/utils/)",
+      "heading": "pickRoundRobin",
+      "anchor": "pickroundrobin",
+      "text": "import pickRoundRobin from 'stream-fork/utils/pick-round-robin.js'; declare function pickRoundRobin(count: number): () => number; Stateful counter. Returns a picker that cycles 0, 1, …, count-1 on each call. Pair with route for load-balancing across count parallel workers. Throws TypeError if count is not a positive integer. Stateful — do not share across multiple routes. Each route should have its own picker; sharing one counter across two routes would interleave their state."
+    },
+    {
+      "id": 83,
+      "page": "utils",
+      "title": "Helpers (stream-fork/utils/)",
+      "heading": "Example",
+      "anchor": "example",
+      "text": "import route from 'stream-fork/route.js'; import pickRoundRobin from 'stream-fork/utils/pick-round-robin.js'; source.pipe(route([worker1, worker2, worker3], {pick: pickRoundRobin(3)})); // chunks go to worker1, worker2, worker3, worker1, worker2, ... in order."
+    },
+    {
+      "id": 84,
+      "page": "utils",
+      "title": "Helpers (stream-fork/utils/)",
+      "heading": "pickByHash",
+      "anchor": "pickbyhash",
+      "text": "import pickByHash from 'stream-fork/utils/pick-by-hash.js'; declare function pickByHash (keyFn: (chunk: T) => unknown, count: number): (chunk: T) => number; Hash-partition factory. Returns a stateless picker that maps each chunk to a stable index via hash(keyFn(chunk)) % count — the same key always lands on the same output. Useful for sharded downstreams where stateful consumers need all records with the same key. Numeric keys are used directly modulo count; everything else is stringified and hashed with djb2. Throws TypeError if keyFn is not a function or count is not a positive integer."
+    },
+    {
+      "id": 85,
+      "page": "utils",
+      "title": "Helpers (stream-fork/utils/)",
+      "heading": "Example",
+      "anchor": "example-1",
+      "text": "import route from 'stream-fork/route.js'; import pickByHash from 'stream-fork/utils/pick-by-hash.js'; source.pipe( route([shard0, shard1, shard2, shard3], { pick: pickByHash(record => record.userId, 4) }) ); // All records with the same userId always land on the same shard."
+    },
+    {
+      "id": 86,
+      "page": "utils",
+      "title": "Helpers (stream-fork/utils/)",
+      "heading": "Resharding caveat",
+      "anchor": "resharding-caveat",
+      "text": "hash(key) % count is not consistent-hashing; changing count will reshuffle most of the keys. For stable sharding across topology changes, route to a fixed count of virtual shards larger than the worker pool and assign virtual-shard → worker externally."
+    },
+    {
+      "id": 87,
+      "page": "utils",
+      "title": "Helpers (stream-fork/utils/)",
+      "heading": "pickByKey",
+      "anchor": "pickbykey",
+      "text": "import pickByKey from 'stream-fork/utils/pick-by-key.js'; declare function pickByKey ( keyFn: (chunk: T) => string | number | symbol, table: Record | ReadonlyMap ): (chunk: T) => number | undefined; Explicit-table factory. Returns a stateless picker that looks up keyFn(chunk) in table and returns the mapped output index, or undefined to drop the chunk if the key is missing. table may be a plain object (lookup by table[key]) or a Map (lookup by table.get(key)). Use the Map form when keys are not strings (e.g. numbers, symbols, objects). Throws TypeError if keyFn is not a function or table is not an object/Map."
+    },
+    {
+      "id": 88,
+      "page": "utils",
+      "title": "Helpers (stream-fork/utils/)",
+      "heading": "Example: plain object",
+      "anchor": "example-plain-object",
+      "text": "import route from 'stream-fork/route.js'; import pickByKey from 'stream-fork/utils/pick-by-key.js'; source.pipe( route([goldSink, silverSink, bronzeSink], { pick: pickByKey(c => c.tier, {gold: 0, silver: 1, bronze: 2}) }) ); // {tier: 'gold'} → goldSink // {tier: 'unknown'} → dropped (no key in table)"
+    },
+    {
+      "id": 89,
+      "page": "utils",
+      "title": "Helpers (stream-fork/utils/)",
+      "heading": "Example: Map",
+      "anchor": "example-map",
+      "text": "const lookup = new Map([ [1, 0], // tenant 1 → shard 0 [2, 1], // tenant 2 → shard 1 [3, 0] // tenant 3 → shard 0 ]); source.pipe( route([shardA, shardB], {pick: pickByKey(c => c.tenantId, lookup)}) );"
+    },
+    {
+      "id": 90,
+      "page": "utils",
+      "title": "Helpers (stream-fork/utils/)",
+      "heading": "pickFirstMatch",
+      "anchor": "pickfirstmatch",
+      "text": "import pickFirstMatch from 'stream-fork/utils/pick-first-match.js'; declare function pickFirstMatch ( predicates: Array boolean> ): (chunk: T, encoding?: BufferEncoding) => number | undefined; Priority-routing factory. Returns a stateless picker that tries each predicate in order and returns the index of the first one to match, or undefined to drop the chunk if none match. Append () => true to make a catch-all output. Throws TypeError if predicates is empty or any entry is not a function."
+    },
+    {
+      "id": 91,
+      "page": "utils",
+      "title": "Helpers (stream-fork/utils/)",
+      "heading": "Example: severity-based routing with catch-all",
+      "anchor": "example-severity-based-routing-with-catch-all",
+      "text": "import route from 'stream-fork/route.js'; import pickFirstMatch from 'stream-fork/utils/pick-first-match.js'; source.pipe( route([errorSink, warnSink, defaultSink], { pick: pickFirstMatch([ log => log.level === 'error', log => log.level === 'warn', () => true // catch-all → defaultSink ]) }) );"
+    },
+    {
+      "id": 92,
+      "page": "utils",
+      "title": "Helpers (stream-fork/utils/)",
+      "heading": "pickFirstMatch for route vs filter for the same shape",
+      "anchor": "pickfirstmatch-for-route-vs-filter-for-the-same-shape",
+      "text": "pickFirstMatch is the right partner with route when each chunk should land in exactly one output (the first matching predicate wins, others are skipped even if they also match). When chunks should land in all matching outputs (overlapping subsets), reach for filter directly with predicates of equivalent shape — no need for a picker layer."
+    },
+    {
+      "id": 93,
+      "page": "utils",
+      "title": "Helpers (stream-fork/utils/)",
+      "heading": "What's NOT in stream-fork/utils/",
+      "anchor": "whats-not-in-stream-forkutils",
+      "text": "The following are out of scope for stream-fork: Per-output transforms. Compose them externally: fork([chain([t1, sink1]), chain([t2, sink2])]) using stream-chain. Speculative race-fork (cancel-rest semantics). Node streams aren't cancellable; on Web, partial-write abort during a round would leave the dispatch inconsistent. The primitive would not be implementable cleanly. Lossy fork (slow outputs drop). Inverts the project's whole thesis (backpressure preservation). Build a non-blocking sink wrapper externally if needed. N→1 combinators. That's stream-join's territory. 1→1 stream operations. That's stream-chain's territory."
+    }
+  ]
+}
